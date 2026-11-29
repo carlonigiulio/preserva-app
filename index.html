@@ -1,0 +1,523 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Preserva App</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a phone-sized app on the left, a presenter panel on the right; they stack on a phone. */
+:root{
+  --bg:#EAF1E8; --surface:#FFFFFF; --surface-2:#F3F7F1; --ink:#14301F; --muted:#5A6E60; --line:#D9E4D6;
+  --brand:#2B6A45; --brand-ink:#FFFFFF; --brand-soft:#DCEBDD; --lid:#B7C6AC; --lid-2:#9FB193; --glass:#E9F1EC;
+  --fresh:#23804E; --fresh-bg:#E1F2E6; --risk:#A86B00; --risk-bg:#FBEFD2; --spoil:#B93A26; --spoil-bg:#FADFD9;
+  --ai:#5B4BC4; --ai-bg:#ECEAFB; --shadow:0 18px 50px rgba(20,48,31,.16);
+  --display:"Poppins","Avenir Next","Segoe UI",system-ui,sans-serif; --body:"Poppins","Avenir Next","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1812; --surface:#17241B; --surface-2:#1D2D22; --ink:#E8F1EA; --muted:#9DB3A3; --line:#2A3D30;
+  --brand:#6FC08D; --brand-ink:#0B1A11; --brand-soft:#213A2A; --lid:#8FA186; --lid-2:#75876D; --glass:#24352A;
+  --fresh:#6FCB92; --fresh-bg:#173524; --risk:#F0BB55; --risk-bg:#3A2E12; --spoil:#F08A77; --spoil-bg:#3D1D17;
+  --ai:#B2A8FF; --ai-bg:#272447; --shadow:0 18px 50px rgba(0,0,0,.5); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0E1812; --surface:#17241B; --surface-2:#1D2D22; --ink:#E8F1EA; --muted:#9DB3A3; --line:#2A3D30;
+  --brand:#6FC08D; --brand-ink:#0B1A11; --brand-soft:#213A2A; --lid:#8FA186; --lid-2:#75876D; --glass:#24352A;
+  --fresh:#6FCB92; --fresh-bg:#173524; --risk:#F0BB55; --risk-bg:#3A2E12; --spoil:#F08A77; --spoil-bg:#3D1D17;
+  --ai:#B2A8FF; --ai-bg:#272447; --shadow:0 18px 50px rgba(0,0,0,.5); color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5;
+  padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2}
+.wrap{max-width:1040px;margin:0 auto;display:flex;gap:40px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+
+/* phone */
+.phone{width:100%;max-width:392px;height:min(812px,calc(100svh - 48px));min-height:560px;background:var(--surface-2);border:10px solid #101915;border-radius:44px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;position:relative;flex:0 0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 10px;gap:8px}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:600;font-size:19px}
+.logo svg{width:28px;height:28px}
+.iconbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.iconbtn svg{width:18px;height:18px}
+.view{flex:1;overflow-y:auto;padding:4px 16px 18px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.view[hidden]{display:none!important}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--line);padding:8px 8px 12px}
+.tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:6px 0;border-radius:12px;position:relative}
+.tab svg{width:20px;height:20px}
+.tab[aria-current="page"]{color:var(--brand);background:var(--brand-soft);font-weight:600}
+.badge{position:absolute;top:2px;right:22%;min-width:16px;height:16px;border-radius:8px;background:var(--spoil);color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center;padding:0 4px}
+
+.rowhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rowhead h2{font-size:17px;font-weight:600}
+.small{font-size:12px;color:var(--muted)}
+.usefirst{background:var(--brand);color:var(--brand-ink);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;border:0;text-align:left;width:100%}
+.usefirst b{display:block;font-size:14px;font-weight:600}
+.usefirst span{font-size:12px;opacity:.9}
+.usefirst svg{width:22px;height:22px;flex:0 0 auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pod{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;text-align:left;min-width:0}
+.pod .nm{display:flex;justify-content:space-between;font-weight:600;font-size:13px;gap:4px}
+.pod .nm span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod svg.art{width:100%;height:auto;display:block}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;width:fit-content}
+.pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-fresh{color:var(--fresh);background:var(--fresh-bg)} .s-risk{color:var(--risk);background:var(--risk-bg)}
+.s-spoil{color:var(--spoil);background:var(--spoil-bg)} .s-out{color:var(--muted);background:var(--line)}
+.impact{display:flex;gap:10px}
+.impact div{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.impact b{display:block;font-family:var(--display);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* detail */
+.back{background:none;border:0;display:flex;align-items:center;gap:6px;font-weight:500;padding:4px 0;color:var(--muted);width:fit-content}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px 16px}
+.hero svg.art{width:74%;margin:0 auto;display:block;height:auto}
+.score{display:flex;justify-content:space-between;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px 16px;gap:12px}
+.score .num{font-family:var(--display);font-size:38px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.ring{width:84px;height:84px;flex:0 0 auto}
+.sensors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sensor{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center;min-width:0}
+.sensor b{display:block;font-family:var(--display);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.sensor em{font-style:normal;font-size:11px;color:var(--muted);display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:14px;font-weight:600}
+.spark{width:100%;height:auto;display:block}
+.btn{border:0;border-radius:14px;padding:11px 14px;font-weight:600;background:var(--brand);color:var(--brand-ink);display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.ai{background:var(--ai-bg);color:var(--ai)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn svg{width:16px;height:16px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btnrow .btn{flex:1}
+.aitag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--ai);background:var(--ai-bg);border-radius:999px;padding:2px 9px;width:fit-content}
+.aitag svg{width:12px;height:12px}
+.aiout{font-size:13px;white-space:pre-wrap}
+.note{font-size:11.5px;color:var(--muted)}
+
+/* chef */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.chip.locked{opacity:.55;text-decoration:line-through;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.field input{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 12px;font-size:13px;color:var(--ink);width:100%}
+.recipe{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.recipe h3{font-size:16px;font-weight:600}
+.recipe ul,.recipe ol{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.recipe .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tip{background:var(--surface-2);border-radius:12px;padding:8px 10px;font-size:12px}
+.thinking{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:13px}
+.dots{display:inline-flex;gap:4px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--ai);animation:b 1s infinite alternate}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes b{from{opacity:.25}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.dots i{animation:none}.toast{transition:none}}
+
+/* alerts */
+.alert{display:flex;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px}
+.alert .dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:0 0 auto}
+.alert b{display:block;font-size:13px;font-weight:600}
+.alert span{font-size:12px;color:var(--muted)}
+.toast{position:absolute;left:12px;right:12px;top:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);
+  transform:translateY(-140%);transition:transform .35s ease;z-index:5;display:flex;gap:10px;align-items:flex-start}
+.toast.on{transform:none}
+.toast b{display:block;font-size:13px}.toast span{font-size:12px;color:var(--muted)}
+
+/* scan */
+.drop{border:1.5px dashed var(--lid-2);border-radius:18px;padding:18px;text-align:center;background:var(--surface);display:flex;flex-direction:column;gap:8px;align-items:center}
+.drop input[type=file]{max-width:100%;font-size:12px}
+.thumb{max-height:150px;border-radius:12px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:500}
+
+/* presenter panel */
+.panel{flex:1 1 340px;max-width:520px;min-width:0;display:flex;flex-direction:column;gap:18px;padding-top:6px}
+.panel h1{font-size:28px;font-weight:600}
+.panel .lede{color:var(--muted);font-size:15px;max-width:60ch}
+.panel section{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.panel h2{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.panel ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.status{display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:13px}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--risk)}
+.status.live i{background:var(--fresh)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-weight:600;color:var(--muted);font-size:12px}
+@media (max-width:820px){ .phone{border-width:6px;border-radius:32px} .panel{max-width:392px} }
+</style>
+
+<div class="wrap">
+  <div class="phone" id="phone">
+    <div class="toast" id="toast" role="status" aria-live="polite"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="var(--brand)"/><path d="M14 21c-4-2-6-5-6-9 3 0 5 1 6 3 1-2 3-3 6-3 0 4-2 7-6 9z" fill="var(--brand-ink)"/></svg><div><b id="toastT"></b><span id="toastB"></span></div></div>
+    <div class="topbar">
+      <div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" fill="none" stroke="var(--brand)" stroke-width="1.6"/><path d="M14 21.5c-4.2-2-6.2-5-6.2-9.2 3 0 5.1 1.1 6.2 3.2 1.1-2.1 3.2-3.2 6.2-3.2 0 4.2-2 7.2-6.2 9.2zM14 15.5v-8" fill="none" stroke="var(--brand)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Preserva</div>
+      <button class="iconbtn" id="addBtn" aria-label="Add a pod"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+
+    <div class="view" id="v-home"></div>
+    <div class="view" id="v-detail" hidden></div>
+    <div class="view" id="v-chef" hidden></div>
+    <div class="view" id="v-scan" hidden></div>
+    <div class="view" id="v-alerts" hidden></div>
+
+    <nav class="tabbar" aria-label="App sections">
+      <button class="tab" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Pods</button>
+      <button class="tab" data-tab="chef"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14a4 4 0 1 1 1.5-7.7 4 4 0 0 1 7 0A4 4 0 1 1 17 14v5H7z"/><path d="M7 16.5h10"/></svg>Chef</button>
+      <button class="tab" data-tab="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><circle cx="12" cy="12" r="3.2"/></svg>Scan</button>
+      <button class="tab" data-tab="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>Alerts<span class="badge" id="badge" hidden></span></button>
+    </nav>
+  </div>
+
+  <aside class="panel">
+    <h1>Preserva app prototype</h1>
+    <p class="lede">A working proof of concept for Demo Day. The pods' sensor readings are simulated. The two Generative AI features, Chef and Scan, call a real language model when you press them.</p>
+    <section>
+      <h2>Demo controls</h2>
+      <span class="status" id="aiStatus"><i></i><span>Checking AI connection…</span></span>
+      <div class="btnrow">
+        <button class="btn" id="skipDay">Skip ahead 1 day</button>
+        <button class="btn ghost" id="resetDemo">Reset demo</button>
+      </div>
+      <p class="note" id="dayNote">Day 0 of the demo. Skipping a day ages every pod and fires the alerts a customer would get.</p>
+    </section>
+    <section>
+      <h2>Two-minute demo script</h2>
+      <ol>
+        <li><b>Pods.</b> Four pods, each scored from its lid sensors. Strawberries are already Spoiling.</li>
+        <li><b>Open Pod 3.</b> Show temperature, humidity, ethylene and the 7-day trend. Press <em>Why this score?</em> for a plain-language AI explanation.</li>
+        <li><b>Chef.</b> Press <em>Plan my meals</em>. The model writes two recipes that use the pods with the fewest days left first.</li>
+        <li><b>Scan.</b> Add a photo of any food. The model names it, estimates fridge life and asks you to confirm before tracking starts.</li>
+        <li><b>Skip a day.</b> The strawberries pass the safe-use limit, an alert lands, and Chef stops suggesting them.</li>
+      </ol>
+    </section>
+    <section>
+      <h2>What is real, what is simulated</h2>
+      <table>
+        <tr><th>Part</th><th>In this prototype</th></tr>
+        <tr><td>Freshness sensors, vapor release</td><td>Simulated data. The smart lid is not built yet.</td></tr>
+        <tr><td>Chef recipes, score explanations</td><td>Real Generative AI, written live from the pod data.</td></tr>
+        <tr><td>Photo scan</td><td>Real multimodal AI on the photo you upload.</td></tr>
+        <tr><td>Safety rules</td><td>Real and fixed in code. Pods under 15% are never sent to the AI.</td></tr>
+      </table>
+      <p class="note">If the AI is not reachable for a viewer, Chef and Scan show clearly labelled sample output instead.</p>
+    </section>
+  </aside>
+</div>
+
+<script>
+/* Adapter: reproduces window.claude.use("sample") on top of the Worker's /api/ai endpoint (Workers AI). */
+(function(){
+  function err(code){var e=new Error(code);e.code=code;return e;}
+  async function shrink(file){
+    try{
+      var bmp=await createImageBitmap(file),s=Math.min(1,1024/Math.max(bmp.width,bmp.height));
+      var c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+      c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);return c.toDataURL("image/jpeg",0.85);
+    }catch(e){throw err("image_rejected");}
+  }
+  async function call(prompt,opts){
+    opts=opts||{};var images=[];
+    if(opts.images&&opts.images.length)images=[await shrink(opts.images[0])];
+    var r;
+    try{r=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt:String(prompt),images:images}),signal:opts.signal});}
+    catch(e){if(e&&e.name==="AbortError")throw err("cancelled");throw err("network");}
+    var d={};try{d=await r.json();}catch(e){}
+    if(!r.ok)throw err(d.code||(r.status===429?"rate_limited":"network"));
+    return String(d.text||"");
+  }
+  async function sample(prompt,opts){var t=await call(prompt,opts);if(opts&&opts.onText)try{opts.onText({text:t});}catch(e){}return {text:t};}
+  sample.json=async function(prompt,opts){
+    var t=await call(prompt,opts),a=t.indexOf("{"),b=t.lastIndexOf("}");
+    if(a<0||b<a)throw err("invalid_json");
+    try{return JSON.parse(t.slice(a,b+1));}catch(e){throw err("invalid_json");}
+  };
+  var status=null;
+  sample.limits=async function(){return {images:!!(status&&status.images)};};
+  window.claude={use:async function(name){
+    if(name!=="sample")throw err("not_declared");
+    var r=await fetch("/api/ai/status");status=await r.json();
+    if(!status.ok)throw err("capability_disabled");
+    return sample;
+  }};
+})();
+</script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+function el(tag,attrs,...kids){const n=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;
+  if(k==="class")n.className=v;else if(k==="text")n.textContent=v;else if(k.startsWith("on"))n.addEventListener(k.slice(2),v);else n.setAttribute(k,v===true?"":v);}
+  for(const c of kids.flat()){if(c==null||c===false)continue;n.append(c.nodeType?c:document.createTextNode(String(c)));}return n;}
+function svg(str){const t=document.createElement("template");t.innerHTML=str.trim();return t.content.firstChild;}
+const SPARK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 5.6L19 9.5l-5.2 1.9L12 17l-1.8-5.6L5 9.5l5.2-1.9zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>';
+function aiTag(t){const s=el("span",{class:"aitag"});s.append(svg(SPARK),t||"AI-generated");return s;}
+
+/* ---------- data (simulated sensors) ---------- */
+const SEED=()=>[
+ {id:1,name:"Pod 1",food:"Greens mix",size:"L",fresh:98,rate:12,temp:4.0,hum:85,eth:"Low",colors:["#5FA04A","#7DBB56","#3F8239"],hist:[100,100,100,99,99,98,98],vapor:"No release needed"},
+ {id:2,name:"Pod 2",food:"Blueberries",size:"S",fresh:92,rate:11,temp:4.1,hum:88,eth:"Low",colors:["#3D4C8F","#55669F","#2C3970"],hist:[100,99,98,97,95,94,92],vapor:"No release needed"},
+ {id:3,name:"Pod 3",food:"Cherry tomatoes",size:"M",fresh:64,rate:14,temp:5.2,hum:79,eth:"Medium",colors:["#D2452F","#E05C3B","#B5351F"],hist:[100,97,93,88,80,72,64],vapor:"Released 2 hours ago"},
+ {id:4,name:"Pod 4",food:"Strawberries",size:"M",fresh:22,rate:9,temp:5.6,hum:91,eth:"High",colors:["#CF2F3F","#E24A55","#A82232"],hist:[96,88,77,63,48,34,22],vapor:"Released 1 minute ago"},
+];
+let pods=SEED(), day=0, current=null, tab="home", alerts=[], nextId=5;
+const st=p=>p.fresh>=70?{k:"fresh",t:"Fresh"}:p.fresh>=40?{k:"risk",t:"At Risk"}:p.fresh>=15?{k:"spoil",t:"Spoiling"}:{k:"out",t:"Compost"};
+const daysLeft=p=>Math.max(0,Math.ceil((p.fresh-15)/p.rate));
+const daysTxt=p=>{const d=daysLeft(p);return p.fresh<15?"Past safe use":d<=1?"Use today":d+" days left";};
+const urgent=()=>pods.filter(p=>p.fresh<70&&p.fresh>=15).sort((a,b)=>a.fresh-b.fresh);
+
+/* ---------- pod illustration ---------- */
+function rnd(seed){let s=seed*9301+49297;return()=>{s=(s*9301+49297)%233280;return s/233280;};}
+function podArt(p){
+  const r=rnd(p.id*7+3),k=st(p).k,led=k==="fresh"?"var(--fresh)":k==="risk"?"var(--risk)":k==="spoil"?"var(--spoil)":"var(--muted)";
+  let dots="";const n=p.size==="S"?26:34;
+  for(let i=0;i<n;i++){const x=30+r()*140,y=58+r()*46,rad=7+r()*6,c=p.colors[Math.floor(r()*p.colors.length)];
+    dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${c}"/>`;}
+  return svg(`<svg class="art" viewBox="0 0 200 130" role="img" aria-label="${p.food} in a Preserva pod">
+   <defs><clipPath id="c${p.id}"><rect x="20" y="44" width="160" height="72" rx="14"/></clipPath></defs>
+   <rect x="20" y="44" width="160" height="72" rx="14" fill="var(--glass)"/>
+   <g clip-path="url(#c${p.id})">${dots}<rect x="20" y="44" width="160" height="72" fill="#fff" opacity=".10"/><rect x="28" y="50" width="10" height="58" rx="5" fill="#fff" opacity=".28"/></g>
+   <rect x="20" y="44" width="160" height="72" rx="14" fill="none" stroke="var(--lid-2)" stroke-width="1.5"/>
+   <rect x="12" y="20" width="176" height="30" rx="11" fill="var(--lid)"/><rect x="12" y="40" width="176" height="10" rx="5" fill="var(--lid-2)" opacity=".55"/>
+   <rect x="86" y="42" width="28" height="4.5" rx="2.2" fill="${led}"/>
+   <text x="100" y="35" text-anchor="middle" font-family="Poppins,sans-serif" font-size="9" font-weight="500" fill="#3E5540">Preserva</text></svg>`);
+}
+function pill(p){const s=st(p);return el("span",{class:"pill s-"+s.k},el("i"),s.t);}
+
+/* ---------- views ---------- */
+function show(t){tab=t;for(const v of ["home","detail","chef","scan","alerts"])$("v-"+v).hidden=v!==t;
+  document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.tab===(t==="detail"?"home":t);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+  if(t==="alerts"){alerts.forEach(a=>a.seen=true);badge();}
+  ({home:renderHome,detail:renderDetail,chef:renderChef,scan:renderScan,alerts:renderAlerts})[t]();$("v-"+t).scrollTop=0;}
+function badge(){const n=alerts.filter(a=>!a.seen).length;$("badge").hidden=!n;$("badge").textContent=n;}
+
+function renderHome(){
+  const v=$("v-home");v.replaceChildren();
+  const u=urgent();
+  v.append(el("div",{class:"rowhead"},el("h2",{text:"My Pods"}),el("span",{class:"small",text:pods.length+" pods · day "+day})));
+  if(u.length){const b=el("button",{class:"usefirst",onclick:()=>show("chef")});b.append(svg(SPARK),
+    el("div",null,el("b",{text:u.length+(u.length>1?" pods need":" pod needs")+" eating soon"}),el("span",{text:u.map(p=>p.food).join(", ")+". Ask Chef for a plan."})));v.append(b);}
+  const g=el("div",{class:"grid"});
+  for(const p of pods){g.append(el("button",{class:"pod",onclick:()=>{current=p.id;show("detail");},"aria-label":p.name+", "+p.food+", "+st(p).t},
+    el("div",{class:"nm"},el("span",{text:p.food}),el("span",{class:"small",text:p.size})),podArt(p),pill(p),el("span",{class:"small",text:Math.round(p.fresh)+"% fresh · "+daysTxt(p)})));}
+  v.append(g);
+  v.append(el("div",{class:"rowhead"},el("h2",{text:"This month"}),el("span",{class:"small",text:"demo data"})));
+  v.append(el("div",{class:"impact"},el("div",null,el("b",{text:"1.9 kg"}),el("span",{class:"small",text:"food saved"})),el("div",null,el("b",{text:"€12"}),el("span",{class:"small",text:"groceries kept"})),el("div",null,el("b",{text:"7"}),el("span",{class:"small",text:"AI meals cooked"}))));
+}
+
+function ring(p){const k=st(p).k,c=k==="fresh"?"var(--fresh)":k==="risk"?"var(--risk)":k==="spoil"?"var(--spoil)":"var(--muted)",C=2*Math.PI*34;
+  return svg(`<svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--line)" stroke-width="8"/>
+  <circle cx="42" cy="42" r="34" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C*p.fresh/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)"/>
+  <text x="42" y="46" text-anchor="middle" font-family="Poppins,sans-serif" font-size="11" font-weight="600" fill="${c}">${st(p).t}</text></svg>`);}
+function spark(p){const W=300,H=110,L=30,R=8,T=8,B=20,x=i=>L+i*(W-L-R)/6,y=v=>T+(100-v)*(H-T-B)/100;
+  const pts=p.hist.map((v,i)=>x(i).toFixed(1)+","+y(v).toFixed(1));
+  const grid=[100,70,40,15].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1" ${v===100?"":'stroke-dasharray="3 3"'}/><text x="${L-5}" y="${y(v)+3.5}" text-anchor="end" font-size="9" fill="var(--muted)" font-family="Poppins,sans-serif">${v}</text>`).join("");
+  return svg(`<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Freshness over the last 7 days, from ${p.hist[0]} to ${Math.round(p.hist[6])} percent">${grid}
+   <polygon points="${x(0)},${y(0)} ${pts.join(" ")} ${x(6)},${y(0)}" fill="var(--brand)" opacity=".12"/>
+   <polyline points="${pts.join(" ")}" fill="none" stroke="var(--brand)" stroke-width="2.2" stroke-linejoin="round"/>
+   <circle cx="${x(6)}" cy="${y(p.hist[6])}" r="4" fill="var(--brand)"/>
+   <text x="${L}" y="${H-5}" font-size="9" fill="var(--muted)" font-family="Poppins,sans-serif">6 days ago</text><text x="${W-R}" y="${H-5}" text-anchor="end" font-size="9" fill="var(--muted)" font-family="Poppins,sans-serif">today</text></svg>`);}
+
+function renderDetail(){
+  const p=pods.find(q=>q.id===current)||pods[0],v=$("v-detail");v.replaceChildren();
+  const back=el("button",{class:"back",onclick:()=>show("home")});back.append(svg('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'),"My Pods");
+  v.append(back,el("div",{class:"rowhead"},el("h2",{text:p.name+" · "+p.food}),el("span",{class:"small",text:"Size "+p.size})),el("div",{class:"hero"},podArt(p)));
+  v.append(el("div",{class:"score"},el("div",null,el("span",{class:"small",text:"Freshness"}),el("div",{class:"num",text:Math.round(p.fresh)+"%"}),el("span",{class:"small",text:daysTxt(p)})),ring(p)));
+  const ok=(g)=>g?"Optimal":"Watch";
+  v.append(el("div",{class:"sensors"},
+    el("div",{class:"sensor"},el("em",{text:"Temperature"}),el("b",{text:p.temp.toFixed(1)+"°C"}),el("em",{text:ok(p.temp<=5)})),
+    el("div",{class:"sensor"},el("em",{text:"Humidity"}),el("b",{text:p.hum+"%"}),el("em",{text:ok(p.hum>=80&&p.hum<=90)})),
+    el("div",{class:"sensor"},el("em",{text:"Ethylene"}),el("b",{text:p.eth}),el("em",{text:ok(p.eth==="Low")}))));
+  v.append(el("div",{class:"card"},el("h3",{text:"Micro-vapor"}),el("span",{class:"small",text:p.vapor})));
+  v.append(el("div",{class:"card"},el("h3",{text:"Freshness, last 7 days"}),spark(p),el("span",{class:"note",text:"Dashed lines mark the status thresholds: 70 Fresh, 40 At Risk, 15 Compost."})));
+  const out=el("div",{class:"card",hidden:true}),why=el("button",{class:"btn ai",id:"whyBtn"});why.append(svg(SPARK),"Why this score?");
+  why.onclick=()=>explain(p,out,why);
+  const cook=el("button",{class:"btn",onclick:()=>show("chef")},"Cook with this");
+  v.append(el("div",{class:"btnrow"},why,cook),out);
+}
+
+/* ---------- Generative AI ---------- */
+let sample=null, canImages=false, busy=null;
+const ERR={not_granted:"AI access was not allowed for this page, so this is a sample answer.",rate_limited:"The AI is busy right now. Wait a moment and try again.",refused:"The AI declined that request. Change the wording and try again.",invalid_json:"The AI reply could not be read. Try again.",session_expired:"Sign in again to use the AI."};
+const errText=e=>ERR[e&&e.code]||"The AI could not be reached. Try again in a moment.";
+function thinking(label){return el("div",{class:"thinking"},el("span",{class:"dots"},el("i"),el("i"),el("i")),label);}
+function podFacts(list){return list.map(p=>({pod:p.name,food:p.food,freshness_percent:Math.round(p.fresh),status:st(p).t,days_left:daysLeft(p),temperature_c:p.temp,humidity_percent:p.hum,ethylene:p.eth}));}
+
+function fallbackWhy(p){return `${p.food} is at ${Math.round(p.fresh)}%. Ethylene is ${p.eth.toLowerCase()} and the pod is at ${p.temp.toFixed(1)}°C with ${p.hum}% humidity. ${p.eth==="Low"?"Conditions are stable, so the score is falling slowly.":"Rising ethylene means the food is ripening quickly, which is why the score has dropped."} ${daysLeft(p)<=1?"Eat it today and look it over first.":"You have about "+daysLeft(p)+" days."}`;}
+async function explain(p,out,btn){
+  out.hidden=false;out.replaceChildren(thinking("Reading the sensor history…"));btn.disabled=true;
+  const done=(t,isAI,note)=>{out.replaceChildren(aiTag(isAI?"AI-generated":"Sample answer"),el("div",{class:"aiout",text:t}),el("span",{class:"note",text:note||"Sensors estimate freshness. Always check food before you eat it."}));btn.disabled=false;};
+  if(!sample)return done(fallbackWhy(p),false,"AI is offline for this viewer, so this is a rule-based explanation.");
+  try{
+    const body=el("div",{class:"aiout"});
+    const {text}=await sample("You are the assistant inside Preserva, a smart food-storage app. Explain to the owner, in at most 3 short plain sentences, why this pod has its freshness score and what they should do. Use only the data given. Never say the food is safe to eat; tell them to check it if the status is Spoiling. No markdown.\n\nPod data: "+JSON.stringify(podFacts([p])[0])+"\n7-day freshness history (oldest first): "+JSON.stringify(p.hist.map(Math.round)),
+      {modelTier:"quick",onText:({text})=>{if(!body.isConnected)out.replaceChildren(aiTag(),body);body.textContent=text;}});
+    done(text,true);
+  }catch(e){done(fallbackWhy(p),false,errText(e));}
+}
+
+/* Chef */
+const chef={time:20,diet:"Any",avoid:"",picked:null,result:null,note:"",isAI:false};
+const SAMPLE_RECIPES=()=>{const u=urgent().map(p=>p.food);const a=u[0]||"Strawberries",b=u[1]||"Cherry tomatoes";return {plan:"Use "+a.toLowerCase()+" today and "+b.toLowerCase()+" tomorrow.",recipes:[
+ {title:a+" breakfast compote",minutes:10,uses:[a],ingredients:[a+", trimmed and checked","1 tbsp sugar or honey","Squeeze of lemon","Yoghurt or oats to serve"],steps:["Look over the "+a.toLowerCase()+" and discard any with mould.","Simmer with sugar and lemon for 6 minutes.","Spoon over yoghurt or oats."],tip:"Compote keeps 4 days in a sealed pod."},
+ {title:"Quick "+b.toLowerCase()+" pasta",minutes:20,uses:[b,"Greens mix"],ingredients:["200 g pasta",b+", halved","2 garlic cloves","Olive oil","Handful of greens mix","Salt and pepper"],steps:["Boil the pasta.","Soften garlic in oil, add the "+b.toLowerCase()+" and cook for 6 minutes.","Toss with pasta and wilt in the greens."],tip:"Add the greens last so they stay bright."}]};};
+function renderChef(){
+  const v=$("v-chef");v.replaceChildren();
+  const usable=pods.filter(p=>p.fresh>=15).sort((a,b)=>a.fresh-b.fresh),locked=pods.filter(p=>p.fresh<15);
+  if(!chef.picked)chef.picked=new Set(usable.filter(p=>p.fresh<70).map(p=>p.id));
+  chef.picked.forEach(id=>{if(!usable.some(p=>p.id===id))chef.picked.delete(id);});
+  if(!chef.picked.size&&usable[0])chef.picked.add(usable[0].id);
+  v.append(el("div",{class:"rowhead"},el("h2",{text:"Chef"}),aiTag("Generative AI")));
+  v.append(el("p",{class:"small",text:"Chef plans meals around the pods with the fewest days left, so food gets eaten instead of thrown away."}));
+  const c1=el("div",{class:"chips"});
+  usable.forEach(p=>c1.append(el("button",{class:"chip","aria-pressed":chef.picked.has(p.id)?"true":"false",onclick:()=>{chef.picked.has(p.id)?chef.picked.delete(p.id):chef.picked.add(p.id);renderChef();}},p.food+" · "+daysTxt(p).replace(" left",""))));
+  locked.forEach(p=>c1.append(el("span",{class:"chip locked",title:"Below 15%: never sent to the AI"},p.food)));
+  v.append(el("div",{class:"card"},el("h3",{text:"Use first"}),c1,locked.length?el("span",{class:"note",text:"Crossed-out pods are below 15% and are never suggested for cooking."}):null));
+  const mk=(vals,key,fmt)=>{const c=el("div",{class:"chips"});vals.forEach(x=>c.append(el("button",{class:"chip","aria-pressed":chef[key]===x?"true":"false",onclick:()=>{chef[key]=x;renderChef();}},fmt?fmt(x):x)));return c;};
+  const avoid=el("input",{id:"avoidInput",type:"text",placeholder:"e.g. nuts, dairy",value:chef.avoid,maxlength:"80",oninput:e=>chef.avoid=e.target.value});
+  v.append(el("div",{class:"card"},el("h3",{text:"Time"}),mk([15,20,30,45],"time",x=>x+" min"),el("h3",{text:"Diet"}),mk(["Any","Vegetarian","Vegan"],"diet"),el("label",{class:"field",for:"avoidInput"},"Allergies or foods to avoid",avoid)));
+  const go=el("button",{class:"btn",id:"chefGo",disabled:!chef.picked.size});go.append(svg(SPARK),chef.result?"Plan again":"Plan my meals");
+  const stop=el("button",{class:"btn ghost",hidden:true},"Stop");
+  const out=el("div",{id:"chefOut",style:"display:flex;flex-direction:column;gap:12px"});
+  go.onclick=()=>runChef(go,stop,out);
+  v.append(el("div",{class:"btnrow"},go,stop),out);
+  if(chef.result)paintRecipes(out);
+}
+function paintRecipes(out){
+  out.replaceChildren();const r=chef.result;
+  out.append(el("div",{class:"card"},aiTag(chef.isAI?"AI-generated plan":"Sample plan"),el("div",{style:"font-weight:500",text:r.plan||""}),chef.note?el("span",{class:"note",text:chef.note}):null));
+  (r.recipes||[]).slice(0,3).forEach((x,i)=>{
+    const meta=el("div",{class:"meta"},el("span",{class:"pill s-fresh",text:(Number(x.minutes)||chef.time)+" min"}));
+    (Array.isArray(x.uses)?x.uses:[]).slice(0,4).forEach(u=>meta.append(el("span",{class:"chip",text:"Uses "+String(u)})));
+    const fb=el("div",{class:"btnrow"});["Cooked it","Not for me"].forEach(t=>fb.append(el("button",{class:"btn ghost","aria-pressed":"false",onclick:e=>{fb.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));e.currentTarget.setAttribute("aria-pressed","true");e.currentTarget.textContent=t+" ✓";}},t)));
+    out.append(el("div",{class:"recipe"},el("h3",{text:String(x.title||"Recipe "+(i+1))}),meta,
+      el("ul",null,(Array.isArray(x.ingredients)?x.ingredients:[]).slice(0,10).map(s=>el("li",{text:String(s)}))),
+      el("ol",null,(Array.isArray(x.steps)?x.steps:[]).slice(0,7).map(s=>el("li",{text:String(s)}))),
+      x.tip?el("div",{class:"tip",text:String(x.tip)}):null,fb));});
+  out.append(el("p",{class:"note",text:"Recipes are written by AI from your pods' sensor data. Sensors estimate freshness and do not certify safety, so check food before you eat it. Your feedback tunes future suggestions."}));
+}
+async function runChef(go,stop,out){
+  const list=pods.filter(p=>chef.picked.has(p.id)&&p.fresh>=15).sort((a,b)=>a.fresh-b.fresh);if(!list.length)return;
+  const finish=(res,isAI,note)=>{chef.result=res;chef.isAI=isAI;chef.note=note||"";go.disabled=false;stop.hidden=true;go.lastChild.textContent="Plan again";paintRecipes(out);};
+  if(!sample)return finish(SAMPLE_RECIPES(),false,"AI is offline for this viewer, so this is a sample plan.");
+  const ctl=new AbortController();busy=ctl;go.disabled=true;stop.hidden=false;stop.onclick=()=>ctl.abort();
+  out.replaceChildren(el("div",{class:"card"},thinking("Chef is planning around "+list[0].food.toLowerCase()+"…")));
+  const prompt=`You are Preserva Chef, the cooking assistant inside a smart food-storage app whose goal is to stop household food waste.
+
+Pods to use, with live sensor readings, most urgent first:
+${JSON.stringify(podFacts(list))}
+
+Write exactly 2 recipes for one household dinner or snack.
+Rules:
+- Use the pods with the fewest days_left first. Each recipe names the pods it uses in "uses" (the food names exactly as given).
+- Only these pods plus common pantry staples (oil, salt, pepper, garlic, onion, rice, pasta, eggs, flour, sugar, lemon, yoghurt, basic spices).
+- Each recipe takes at most ${chef.time} minutes. Diet: ${chef.diet}.
+- The household avoids: ${chef.avoid.trim()?JSON.stringify(chef.avoid.trim().slice(0,80)):"nothing stated"}. Never include those foods.
+- For any pod with status "Spoiling", the first step must tell the cook to inspect it and discard anything with mould or an off smell. Never state that food is safe to eat.
+- Keep it short: at most 8 ingredients and 5 steps per recipe, metric units.
+
+Reply with only JSON in this shape:
+{"plan":"one sentence saying what to eat first and why","recipes":[{"title":"...","minutes":20,"uses":["..."],"ingredients":["..."],"steps":["..."],"tip":"one storage or leftover tip"}]}`;
+  try{
+    const res=await sample.json(prompt,{modelTier:"quick",cache:false,signal:ctl.signal});
+    if(!res||!Array.isArray(res.recipes)||!res.recipes.length)throw {code:"invalid_json"};
+    finish(res,true);
+  }catch(e){
+    if(e&&e.code==="cancelled"){go.disabled=false;stop.hidden=true;out.replaceChildren();if(chef.result)paintRecipes(out);return;}
+    if(e&&(e.code==="not_granted"||e.code==="sampling_disabled"||e.code==="not_declared"||e.code==="capability_disabled"))return finish(SAMPLE_RECIPES(),false,errText(e));
+    go.disabled=false;stop.hidden=true;out.replaceChildren(el("div",{class:"card"},el("b",{text:"Chef could not finish"}),el("span",{class:"small",text:errText(e)})));
+  }
+}
+
+/* Scan */
+const scan={file:null,url:null,text:"",result:null,isAI:false,note:""};
+const GUESS=[["banana",5,"Producer","Store away from other fruit"],["avocado",4,"Producer","Keep whole until ripe"],["spinach",5,"Sensitive","Keep dry with a paper towel"],["lettuce",7,"Sensitive","Keep dry and away from apples"],["grape",7,"Neither","Do not wash until eating"],["pepper",9,"Sensitive","Store whole"],["carrot",21,"Sensitive","Remove green tops"],["apple",28,"Producer","Store alone in a pod"],["mushroom",6,"Neither","Keep dry"],["chicken",2,"Neither","Cook or freeze within 2 days"],["rice",4,"Neither","Cool quickly before storing"],["herb",7,"Sensitive","Keep slightly humid"]];
+function renderScan(){
+  const v=$("v-scan");v.replaceChildren();
+  v.append(el("div",{class:"rowhead"},el("h2",{text:"Scan a new pod"}),aiTag("Generative AI")));
+  v.append(el("p",{class:"small",text:canImages?"Take or upload a photo of what you are storing. The AI names it and sets up freshness tracking, and you confirm.":"Describe what you are storing. The AI sets up freshness tracking, and you confirm."}));
+  const out=el("div",{style:"display:flex;flex-direction:column;gap:12px"});
+  const go=el("button",{class:"btn",id:"scanGo"});go.append(svg(SPARK),"Identify food");
+  const desc=el("input",{id:"scanText",type:"text",placeholder:"e.g. half an avocado, leftover rice",value:scan.text,maxlength:"80",oninput:e=>scan.text=e.target.value});
+  if(canImages){
+    const fi=el("input",{id:"scanFile",type:"file",accept:"image/jpeg,image/png,image/webp"});
+    const prev=el("div");if(scan.url)prev.append(el("img",{class:"thumb",src:scan.url,alt:"Photo to scan"}));
+    fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;if(scan.url)URL.revokeObjectURL(scan.url);scan.file=f;scan.url=URL.createObjectURL(f);prev.replaceChildren(el("img",{class:"thumb",src:scan.url,alt:"Photo to scan"}));};
+    v.append(el("div",{class:"drop"},el("label",{for:"scanFile",style:"font-weight:600",text:"Photo of the food"}),fi,prev));
+  }
+  v.append(el("label",{class:"field",for:"scanText"},canImages?"Or describe it":"What are you storing?",desc));
+  go.onclick=()=>runScan(go,out);
+  v.append(go,out);
+  if(scan.result)paintScan(out);
+}
+function paintScan(out){
+  const r=scan.result;out.replaceChildren();
+  const name=el("input",{id:"scanName",type:"text",value:String(r.food||""),maxlength:"40"});
+  const days=Math.min(60,Math.max(1,Math.round(Number(r.fridge_days)||5)));
+  const dl=el("dl",{class:"kv"},el("dt",{text:"Typical fridge life"}),el("dd",{text:days+" days in a pod"}),el("dt",{text:"Ethylene"}),el("dd",{text:String(r.ethylene||"Neither")}),el("dt",{text:"Confidence"}),el("dd",{text:String(r.confidence||"Medium")}),el("dt",{text:"Storage tip"}),el("dd",{text:String(r.tip||"Store sealed.")}));
+  const ok=el("button",{class:"btn",onclick:()=>{const food=(name.value.trim()||"New food").slice(0,40);
+    const cols={red:["#CF2F3F","#E24A55","#A82232"],green:["#5FA04A","#7DBB56","#3F8239"],yellow:["#E0B93A","#EBCB5A","#C59A22"],purple:["#6B4A8F","#8462A6","#523672"],orange:["#E08A2E","#EDA24D","#C4711B"],brown:["#A9825A","#BF9A72","#8B6743"],white:["#E6E1D3","#F1EDE2","#CFC9B8"]};
+    pods.push({id:nextId,name:"Pod "+nextId,food,size:"M",fresh:100,rate:+(85/days).toFixed(2),temp:4.0,hum:85,eth:"Low",colors:cols[String(r.color||"").toLowerCase()]||cols.green,hist:[100,100,100,100,100,100,100],vapor:"No release needed"});
+    current=nextId;nextId++;scan.result=null;scan.file=null;if(scan.url){URL.revokeObjectURL(scan.url);scan.url=null;}scan.text="";toast("Tracking started",food+" is now in "+pods[pods.length-1].name+".");show("detail");}},"Confirm and start tracking");
+  out.append(el("div",{class:"card"},aiTag(scan.isAI?"AI suggestion":"Sample suggestion"),el("label",{class:"field",for:"scanName"},"Food (edit if the AI got it wrong)",name),dl,scan.note?el("span",{class:"note",text:scan.note}):null,ok,
+    el("span",{class:"note",text:"You stay in control: nothing is tracked until you confirm, and you can correct the name. Photos are used only to identify the food."})));
+}
+async function runScan(go,out){
+  const txt=scan.text.trim();
+  if(!scan.file&&!txt){out.replaceChildren(el("div",{class:"card"},el("span",{class:"small",text:canImages?"Add a photo or type what you are storing.":"Type what you are storing."})));return;}
+  const finish=(res,isAI,note)=>{scan.result=res;scan.isAI=isAI;scan.note=note||"";go.disabled=false;paintScan(out);};
+  const offline=()=>{const t=(txt||"").toLowerCase(),g=GUESS.find(x=>t.includes(x[0]));return {food:txt?txt[0].toUpperCase()+txt.slice(1):"Unknown food",fridge_days:g?g[1]:5,ethylene:g?g[2]:"Neither",confidence:g?"Medium":"Low",tip:g?g[3]:"Store sealed and check daily.",color:"green"};};
+  if(!sample)return finish(offline(),false,"AI is offline for this viewer, so this uses a small built-in list.");
+  go.disabled=true;out.replaceChildren(el("div",{class:"card"},thinking("Looking at your food…")));
+  const prompt=`You are the food-recognition step inside Preserva, a smart food-storage app. ${scan.file?"The attached photo shows food the user is putting into a storage pod.":""} ${txt?"The user describes it as: "+JSON.stringify(txt.slice(0,80))+".":""}
+Identify the main food. If you cannot tell, say so with confidence "Low" instead of guessing.
+Reply with only JSON in this shape:
+{"food":"short name, 1 to 3 words","fridge_days":7,"ethylene":"Producer" | "Sensitive" | "Neither","confidence":"High" | "Medium" | "Low","tip":"one short storage tip","color":"red" | "green" | "yellow" | "purple" | "orange" | "brown" | "white"}
+fridge_days is a conservative whole number of days this food typically keeps refrigerated in a sealed container.`;
+  try{
+    const opts={modelTier:"quick"};if(scan.file&&canImages)opts.images=[scan.file];
+    const res=await sample.json(prompt,opts);
+    if(!res||typeof res!=="object"||!res.food)throw {code:"invalid_json"};
+    finish(res,true,String(res.confidence).toLowerCase()==="low"?"The AI is not sure. Check the name before you confirm.":"");
+  }catch(e){
+    if(e&&(e.code==="not_granted"||e.code==="sampling_disabled"||e.code==="not_declared"||e.code==="capability_disabled"))return finish(offline(),false,errText(e));
+    go.disabled=false;out.replaceChildren(el("div",{class:"card"},el("b",{text:"Scan could not finish"}),el("span",{class:"small",text:e&&e.code==="image_rejected"?"That image could not be read. Try a JPEG or PNG photo.":e&&e.code==="images_unavailable"?"Photos are not available here. Describe the food instead.":errText(e)})));
+  }
+}
+
+/* Alerts + simulated time */
+function renderAlerts(){
+  const v=$("v-alerts");v.replaceChildren();v.append(el("div",{class:"rowhead"},el("h2",{text:"Alerts"}),el("span",{class:"small",text:"day "+day})));
+  const base=[{k:"spoil",t:"Your strawberries are spoiling",b:"Ethylene levels are high. Use them today.",d:0},{k:"risk",t:"Cherry tomatoes are At Risk",b:"Vapor released. About 4 days left.",d:0},{k:"fresh",t:"Pod 1 paired",b:"Greens mix is being tracked.",d:0}];
+  [...alerts].reverse().concat(base).forEach(a=>v.append(el("div",{class:"alert"},el("i",{class:"dot",style:"background:var(--"+a.k+")"}),el("div",null,el("b",{text:a.t}),el("span",{text:a.b+" · day "+a.d})))));
+}
+let toastT;function toast(t,b){$("toastT").textContent=t;$("toastB").textContent=b;$("toast").classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("on"),4200);}
+function skipDay(){
+  day++;let first=null;
+  for(const p of pods){const before=st(p).k,slow=before==="risk"?0.75:1;
+    p.fresh=Math.max(0,p.fresh-p.rate*slow);p.hist=p.hist.slice(1).concat(p.fresh);
+    p.temp=+(p.temp+(Math.sin(p.id*3+day)*0.2)).toFixed(1);p.hum=Math.min(95,Math.max(70,p.hum+(day%2?1:-1)));
+    p.eth=p.fresh>=70?"Low":p.fresh>=40?"Medium":"High";if(p.fresh<70&&p.fresh>=15)p.vapor="Released today";
+    const now=st(p).k;if(now!==before){const a={k:now==="out"?"spoil":now,d:day,seen:false,
+      t:now==="risk"?p.food+": now At Risk":now==="spoil"?p.food+": spoiling, use today":p.food+": past safe use",
+      b:now==="risk"?"Vapor released. About "+daysLeft(p)+" days left.":now==="spoil"?"Check it first, then ask Chef for a recipe.":"Compost it. Chef will no longer suggest it."};alerts.push(a);first=first||a;}}
+  chef.picked=null;$("dayNote").textContent="Day "+day+" of the demo. Readings have aged by "+day+(day>1?" days.":" day.");
+  if(first)toast(first.t,first.b);badge();show(tab==="detail"?"detail":tab);
+}
+function reset(){pods=SEED();day=0;alerts=[];nextId=5;current=null;chef.picked=null;chef.result=null;scan.result=null;
+  $("dayNote").textContent="Day 0 of the demo. Skipping a day ages every pod and fires the alerts a customer would get.";badge();show("home");}
+
+/* ---------- boot ---------- */
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+$("addBtn").onclick=()=>show("scan");$("skipDay").onclick=skipDay;$("resetDemo").onclick=reset;
+function setStatus(live){const s=$("aiStatus");s.classList.toggle("live",live);s.lastElementChild.textContent=live?"AI connected. Chef and Scan answer live.":"AI offline for this viewer. Sample output is shown.";}
+show("home");
+(async()=>{
+  try{sample=window.claude&&window.claude.use?await window.claude.use("sample"):null;}catch(e){sample=null;}
+  if(sample){try{const l=await sample.limits();canImages=!!(l&&l.images);}catch(e){canImages=false;}}
+  setStatus(!!sample);if(tab==="scan")renderScan();
+})();
+window.__preserva={show,open:id=>{current=id;show("detail");}};
+})();
+</script>
+
+</body></html>
